@@ -64,7 +64,8 @@ export default function SourcingPage() {
   return (
     <PageTransition>
       <section className="wrap page-intro">
-        <h1 className="type-title max-w-[20ch]">A structured approach to agricultural sourcing.</h1>
+        <p className="type-eyebrow">Sourcing &amp; trade</p>
+        <h1 className="type-title mt-4 max-w-[20ch]">A structured approach to agricultural sourcing.</h1>
         <p className="mt-6 max-w-[42rem] lg:mt-8 type-lead text-ink">
           Commodity trade depends on clear requirements, honest documentation and people who follow through.
           This is how we approach each opportunity.
@@ -81,7 +82,8 @@ export default function SourcingPage() {
 
       <section className="wrap section grid gap-9 lg:grid-cols-[2fr_3fr] lg:gap-20">
         <div>
-          <h2 className="type-heading">From requirement to supply</h2>
+          <p className="type-eyebrow">Process</p>
+          <h2 className="type-heading mt-4">From requirement to supply</h2>
           <Photo
             photo={photos.cocoaSacks}
             sizes="40vw"
@@ -98,7 +100,8 @@ export default function SourcingPage() {
               key={title}
               className="flex flex-col items-start max-md:not-first:border-t max-md:not-first:border-line max-md:not-first:pt-12 md:not-first:border-l md:not-first:border-line md:not-first:pl-10 md:not-last:pr-10 lg:not-first:pl-20 lg:not-last:pr-20"
             >
-              <h2 className="type-heading">{title}</h2>
+              <p className="type-eyebrow">Work with us</p>
+              <h2 className="type-heading mt-4">{title}</h2>
               <p className="type-lead mt-5 max-w-[32rem] text-ink">{body}</p>
               <p className="type-body mt-3 mb-8 max-w-[32rem] text-muted">{details}</p>
               <ButtonLink href={href} className="mt-auto max-sm:w-full">

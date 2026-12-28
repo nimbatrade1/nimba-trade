@@ -32,7 +32,8 @@ export default function AboutPage() {
   return (
     <PageTransition>
       <section className="wrap page-intro">
-        <h1 className="type-title max-w-[22ch]">A bridge between African agriculture and global markets.</h1>
+        <p className="type-eyebrow">About us</p>
+        <h1 className="type-title mt-4 max-w-[22ch]">A bridge between African agriculture and global markets.</h1>
         <p className="mt-6 max-w-[42rem] lg:mt-8 type-lead text-ink">
           {site.name} is an agricultural commodities sourcing and trading company. Our purpose is to connect
           African agricultural supply with the international businesses that need it.
@@ -47,14 +48,18 @@ export default function AboutPage() {
       />
 
       <section className="wrap section grid gap-9 lg:grid-cols-[2fr_3fr] lg:gap-20">
-        <h2 className="type-heading">How we work</h2>
+        <div>
+          <p className="type-eyebrow">Principles</p>
+          <h2 className="type-heading mt-4">How we work</h2>
+        </div>
         <Steps items={principles} />
       </section>
 
       <section className="border-t border-line">
         <div className="wrap section grid items-center gap-9 md:gap-12 lg:grid-cols-2 lg:gap-20">
           <div>
-            <h2 className="type-heading">Cashew and cocoa first.</h2>
+            <p className="type-eyebrow">Focus</p>
+            <h2 className="type-heading mt-4">Cashew and cocoa first.</h2>
             <div className="mt-6 max-w-[34rem] space-y-4 type-lead text-ink">
               <p>
                 We are starting with cashew kernels and cocoa beans. Concentrating on two commodities lets us

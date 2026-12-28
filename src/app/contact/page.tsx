@@ -16,7 +16,8 @@ export default function ContactPage() {
     <PageTransition>
       <div className="wrap grid gap-12 pt-[clamp(3.25rem,2rem+5vw,6.5rem)] pb-20 lg:grid-cols-[2fr_3fr] lg:gap-20 lg:pb-32">
         <div>
-          <h1 className="type-title">Contact us</h1>
+          <p className="type-eyebrow">Contact</p>
+          <h1 className="type-title mt-4">Contact us</h1>
           <p className="mt-4 max-w-[30rem] lg:mt-6 type-lead text-ink">
             Choose the inquiry that fits, or write to us directly.
           </p>

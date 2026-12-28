@@ -13,11 +13,11 @@ export function BrandMark({ large = false }: { large?: boolean }) {
         alt=""
         sizes="180px"
         loading={large ? "lazy" : "eager"}
-        className={`w-auto shrink-0 ${large ? "h-16 lg:h-20" : "h-10 lg:h-14"}`}
+        className={`w-auto shrink-0 ${large ? "h-12 lg:h-20" : "h-10 lg:h-14"}`}
       />
       <span
         className={`font-display leading-none tracking-[-0.01em] ${
-          large ? "text-[1.375rem]" : "text-[1.1875rem] whitespace-nowrap sm:text-[1.25rem] lg:text-[1.375rem]"
+          large ? "text-[1.1875rem] lg:text-[1.375rem]" : "text-[1.1875rem] whitespace-nowrap sm:text-[1.25rem] lg:text-[1.375rem]"
         }`}
       >
         {site.wordmark.primary} {site.wordmark.secondary}

@@ -17,7 +17,8 @@ export default function ProductsPage() {
   return (
     <PageTransition>
       <section className="wrap page-intro">
-        <h1 className="type-title">Our products</h1>
+        <p className="type-eyebrow">Commodities</p>
+        <h1 className="type-title mt-4">Our products</h1>
         <p className="mt-6 max-w-[38rem] type-lead text-ink">
           We begin with two commodities, cashew kernels and cocoa beans. Request a sample of either, or tell
           us about the volume you need.

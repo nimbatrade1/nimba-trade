@@ -4,13 +4,13 @@ import { legalNavigation, navigation, site, socialLinks } from "@/config/site";
 import { products } from "@/content/products";
 import { BrandMark } from "./brand-mark";
 
-const linkClass = "inline-flex min-h-11 items-center text-ink lg:min-h-9 decoration-gold underline-offset-4 hover:underline";
+const linkClass = "inline-flex min-h-10 items-center text-ink lg:min-h-9 decoration-gold underline-offset-4 hover:underline";
 
 function Column({ title, className, children }: { title: string; className?: string; children: ReactNode }) {
   return (
     <div className={className}>
-      <h2 className="font-display text-lg text-ink">{title}</h2>
-      <ul className="mt-2">{children}</ul>
+      <h2 className="type-eyebrow">{title}</h2>
+      <ul className="mt-3">{children}</ul>
     </div>
   );
 }
@@ -18,10 +18,10 @@ function Column({ title, className, children }: { title: string; className?: str
 export function SiteFooter() {
   return (
     <footer data-theme="light" className="type-small border-t border-line bg-card text-ink">
-      <div className="wrap grid grid-cols-2 gap-x-6 gap-y-9 py-14 md:grid-cols-[1fr_1fr_1.4fr] lg:grid-cols-[2fr_1fr_1fr_1.4fr] lg:py-20">
+      <div className="wrap grid grid-cols-2 gap-x-6 gap-y-8 py-10 md:grid-cols-[1fr_1fr_1.4fr] lg:grid-cols-[2fr_1fr_1fr_1.4fr] lg:py-20">
         <div className="col-span-full lg:col-span-1">
           <BrandMark large />
-          <p className="mt-4 font-display text-lg tracking-[0.02em] text-ink uppercase">{site.tagline}</p>
+          <p className="mt-3 font-display text-base tracking-[0.04em] text-ink uppercase lg:mt-4 lg:text-lg">{site.tagline}</p>
         </div>
 
         <Column title="Company">
@@ -66,7 +66,7 @@ export function SiteFooter() {
       </div>
 
       <div className="border-t border-line">
-        <div className="wrap flex flex-col gap-1 py-5 text-sm text-ink/75 md:flex-row md:items-center md:justify-between">
+        <div className="wrap flex flex-col gap-1 py-5 text-[0.8125rem] text-ink/75 md:flex-row md:items-center md:justify-between">
           <p>
             © {site.copyrightYear} {site.name}. All rights reserved.
           </p>
