@@ -6,7 +6,7 @@ import { photos } from "@/content/images";
 import { pageMetadata } from "@/lib/metadata";
 
 export const metadata = pageMetadata({
-  title: "Sourcing & Trade",
+  title: "Sourcing and Trade Process",
   description:
     "How we approach supplier identification, specifications, quality documentation, commercial negotiation and shipment coordination for African commodities.",
   path: "/sourcing-trade",

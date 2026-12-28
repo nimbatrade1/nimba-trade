@@ -2,10 +2,12 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { InquiryLink } from "@/components/inquiry-link";
+import { JsonLd } from "@/components/json-ld";
 import { InquirySwitcher } from "@/components/inquiry-switcher";
 import { Photo } from "@/components/photo";
 import { ProductActionBar } from "@/components/product-action-bar";
 import { PageTransition, ProductPhotoTransition } from "@/components/transitions";
+import { site } from "@/config/site";
 import { inquiryHref, products, type Product } from "@/content/products";
 import { pageMetadata } from "@/lib/metadata";
 
@@ -20,8 +22,8 @@ const findProduct = async (params: Promise<{ slug: string }>) => {
 export async function generateMetadata({ params }: PageProps<"/products/[slug]">): Promise<Metadata> {
   const product = await findProduct(params);
   return pageMetadata({
-    title: product.name,
-    description: `${product.summary} Request a sample or discuss bulk supply.`,
+    title: product.search.title,
+    description: product.search.description,
     path: `/products/${product.slug}`,
   });
 }
@@ -74,6 +76,16 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
 
   return (
     <PageTransition>
+      <JsonLd
+        data={{
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            { "@type": "ListItem", position: 1, name: "Home", item: site.url },
+            { "@type": "ListItem", position: 2, name: "Products", item: `${site.url}/products` },
+            { "@type": "ListItem", position: 3, name: product.name, item: `${site.url}/products/${product.slug}` },
+          ],
+        }}
+      />
       <section className="grid border-b border-line lg:grid-cols-2">
         <div className="flex flex-col justify-center px-[clamp(1.375rem,4vw,3rem)] pt-9 pb-14 lg:order-1 lg:px-16 lg:py-16 xl:px-24">
           <p className="type-eyebrow">Commodity</p>

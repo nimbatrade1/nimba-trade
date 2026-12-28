@@ -7,9 +7,9 @@ import { inquiryHref, products } from "@/content/products";
 import { pageMetadata } from "@/lib/metadata";
 
 export const metadata = pageMetadata({
-  title: "Products",
+  title: "Cashew Kernels and Cocoa Beans",
   description:
-    "Whole cashew kernels and cocoa beans from African origins. Request a sample or discuss bulk supply.",
+    "Whole cashew kernels and cocoa beans for international buyers, sourced from African origins. Request a sample or discuss bulk supply.",
   path: "/products",
 });
 

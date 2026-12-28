@@ -1,14 +1,27 @@
 import { ButtonLink } from "@/components/button";
+import { JsonLd } from "@/components/json-ld";
 import { ProductSplit } from "@/components/product-split";
 import { PageTransition } from "@/components/transitions";
 import { site } from "@/config/site";
 import { pageMetadata } from "@/lib/metadata";
 
-export const metadata = pageMetadata({ description: site.description, path: "/" });
+export const metadata = pageMetadata({
+  description:
+    "International trading company for African agricultural commodities. We source cashew kernels and cocoa beans for manufacturers, processors, importers and distributors.",
+  path: "/",
+});
 
 export default function HomePage() {
   return (
     <PageTransition>
+      <JsonLd
+        data={{
+          "@type": "WebSite",
+          name: site.name,
+          url: site.url,
+          publisher: { "@id": `${site.url}/#organization` },
+        }}
+      />
       <ProductSplit />
 
       <section className="wrap section grid gap-6 lg:grid-cols-[3fr_2fr] lg:items-end lg:gap-20">

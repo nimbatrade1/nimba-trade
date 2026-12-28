@@ -26,12 +26,14 @@ export const viewport: Viewport =
 const organization = {
   "@context": "https://schema.org",
   "@type": "Organization",
+  "@id": `${site.url}/#organization`,
   name: site.name,
   url: site.url,
   logo: new URL(site.logo.full, site.url).href,
   email: site.email,
   slogan: site.tagline,
   description: site.description,
+  knowsAbout: ["Cashew kernels", "Cocoa beans", "African agricultural commodities", "International commodity trading"],
   ...(socialLinks.length > 0 && { sameAs: socialLinks.map((link) => link.href) }),
 };
 

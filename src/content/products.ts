@@ -9,6 +9,8 @@ export type Product = {
   buyers: string[];
   photo: SitePhoto;
   secondaryPhoto: SitePhoto;
+  /** Search result title and description. Same facts as the page, in the words buyers search with. */
+  search: { title: string; description: string };
   /**
    * Publish a fact only when documentation for an actual lot confirms it.
    * Empty lists are not shown as facts: the product page says that the detail
@@ -37,6 +39,11 @@ export const products: Product[] = [
     buyers: ["food manufacturers", "cashew processors", "importers", "wholesale distributors"],
     photo: photos.cashewKernels,
     secondaryPhoto: photos.cashewFruit,
+    search: {
+      title: "Bulk Cashew Kernel Supplier",
+      description:
+        "Bulk whole cashew kernels for food manufacturers, processors, importers and wholesale buyers. Grade and documentation confirmed for each lot. Request a sample.",
+    },
     verified: { origins: [], grades: [], specifications: [] },
   },
   {
@@ -52,6 +59,11 @@ export const products: Product[] = [
     buyers: ["cocoa processors", "food manufacturers", "commodity buyers"],
     photo: photos.cocoaBeans,
     secondaryPhoto: photos.cocoaHands,
+    search: {
+      title: "African Cocoa Bean Supplier",
+      description:
+        "Cocoa beans from African origins for international processors, manufacturers and commodity buyers. Documentation confirmed for each lot. Request a sample.",
+    },
     verified: { origins: [], grades: [], specifications: [] },
   },
 ];

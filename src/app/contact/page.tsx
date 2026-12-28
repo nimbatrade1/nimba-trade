@@ -4,7 +4,7 @@ import { site, socialLinks } from "@/config/site";
 import { pageMetadata } from "@/lib/metadata";
 
 export const metadata = pageMetadata({
-  title: "Contact",
+  title: "Contact Us | Cashew and Cocoa Inquiries",
   description: `Contact ${site.name} about sourcing requirements, product samples, bulk supply or supplying African agricultural commodities.`,
   path: "/contact",
 });

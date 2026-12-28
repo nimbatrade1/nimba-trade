@@ -8,7 +8,7 @@ import { photos } from "@/content/images";
 import { pageMetadata } from "@/lib/metadata";
 
 export const metadata = pageMetadata({
-  title: "About Us",
+  title: "About Nimba Trade Group | African Agricultural Commodities",
   description: `${site.name} is a B2B trading company connecting African agricultural commodities, beginning with cashew kernels and cocoa beans, with international buyers.`,
   path: "/about",
 });

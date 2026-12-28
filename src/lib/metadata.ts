@@ -11,7 +11,11 @@ export function pageMetadata({
   description: string;
   path: string;
 }): Metadata {
-  const fullTitle = title ? `${title} | ${site.name}` : `${site.name} | African Cashew and Cocoa Trading`;
+  const fullTitle = !title
+    ? `${site.name} | Cashew Kernel and Cocoa Bean Supplier`
+    : title.includes(site.name)
+      ? title
+      : `${title} | ${site.name}`;
   const images = [{ url: "/opengraph-image", width: 1200, height: 630, alt: `${site.name}. ${site.tagline}` }];
   return {
     title: { absolute: fullTitle },
