@@ -1,0 +1,86 @@
+import Link from "next/link";
+import type { ReactNode } from "react";
+import { legalNavigation, navigation, site, socialLinks } from "@/config/site";
+import { products } from "@/content/products";
+import { BrandMark } from "./brand-mark";
+
+const linkClass = "inline-flex min-h-11 items-center text-ink lg:min-h-9 decoration-gold underline-offset-4 hover:underline";
+
+function Column({ title, className, children }: { title: string; className?: string; children: ReactNode }) {
+  return (
+    <div className={className}>
+      <h2 className="font-display text-lg text-ink">{title}</h2>
+      <ul className="mt-2">{children}</ul>
+    </div>
+  );
+}
+
+export function SiteFooter() {
+  return (
+    <footer data-theme="light" className="type-small border-t border-line bg-card text-ink">
+      <div className="wrap grid grid-cols-2 gap-x-6 gap-y-9 py-14 md:grid-cols-[1fr_1fr_1.4fr] lg:grid-cols-[2fr_1fr_1fr_1.4fr] lg:py-20">
+        <div className="col-span-full lg:col-span-1">
+          <BrandMark large />
+          <p className="mt-4 font-display text-lg tracking-[0.02em] text-ink uppercase">{site.tagline}</p>
+        </div>
+
+        <Column title="Company">
+          {[...navigation, { label: "Contact", href: "/contact" }].map(({ label, href }) => (
+            <li key={href}>
+              <Link href={href} className={linkClass}>
+                {label}
+              </Link>
+            </li>
+          ))}
+        </Column>
+
+        <Column title="Commodities">
+          {products.map((product) => (
+            <li key={product.slug}>
+              <Link href={`/products/${product.slug}`} className={linkClass}>
+                {product.name}
+              </Link>
+            </li>
+          ))}
+        </Column>
+
+        <Column title="Contact" className="max-md:col-span-full">
+          <li>
+            <a href={`mailto:${site.email}`} className={linkClass}>
+              {site.email}
+            </a>
+          </li>
+          <li>
+            <a href={site.url} className={linkClass}>
+              {site.displayDomain}
+            </a>
+          </li>
+          {socialLinks.map(({ label, href }) => (
+            <li key={label}>
+              <a href={href} rel="noopener noreferrer" target="_blank" className={linkClass}>
+                {label}
+              </a>
+            </li>
+          ))}
+        </Column>
+      </div>
+
+      <div className="border-t border-line">
+        <div className="wrap flex flex-col gap-1 py-5 text-sm text-ink/75 md:flex-row md:items-center md:justify-between">
+          <p>
+            © {site.copyrightYear} {site.name}. All rights reserved.
+          </p>
+          <ul className="flex flex-wrap gap-x-6">
+            {legalNavigation.map(({ label, href }) => (
+              <li key={href}>
+                <Link href={href} className={linkClass}>
+                  {label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </footer>
+  );
+}
