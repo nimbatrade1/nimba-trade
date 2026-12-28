@@ -1,7 +1,10 @@
 "use client";
 
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
-import { countries, countryByCode, normalize, type Country } from "@/content/countries";
+import { countriesIn, normalize, type Country } from "@/content/countries";
+import type { Locale } from "@/i18n/config";
+import { Flag } from "./flag";
+import { useLocale } from "./locale-provider";
 
 type Props = {
   id: string;
@@ -19,20 +22,26 @@ type Props = {
   className?: string;
 };
 
-export function Flag({ code }: { code: string }) {
-  return (
-    // eslint-disable-next-line @next/next/no-img-element -- tiny static SVGs, already optimal
-    <img
-      src={`/flags/${code}.svg`}
-      alt=""
-      width={20}
-      height={14}
-      loading="lazy"
-      decoding="async"
-      className="h-3.5 w-5 shrink-0 rounded-[2px] bg-line object-cover shadow-[0_0_0_1px_rgb(0_0_0/0.12)]"
-    />
-  );
-}
+const copy = {
+  en: {
+    selectCountry: "Select a country",
+    code: "Code",
+    searchCountries: "Search countries",
+    searchCodes: "Search country codes",
+    searchCodesPlaceholder: "Search country or code",
+    countries: "Countries",
+    noMatch: (query: string) => `No country matches “${query}”.`,
+  },
+  fr: {
+    selectCountry: "Choisissez un pays",
+    code: "Indicatif",
+    searchCountries: "Rechercher un pays",
+    searchCodes: "Rechercher un indicatif",
+    searchCodesPlaceholder: "Pays ou indicatif",
+    countries: "Pays",
+    noMatch: (query: string) => `Aucun pays ne correspond à « ${query} ».`,
+  },
+} satisfies Record<Locale, unknown>;
 
 /**
  * A button that opens a searchable list of every country. The chosen ISO code
@@ -48,12 +57,15 @@ export function CountrySelect({ id, name, value, onChange, mode, invalid, descri
   const button = useRef<HTMLButtonElement>(null);
   const search = useRef<HTMLInputElement>(null);
   const list = useRef<HTMLUListElement>(null);
-  const selected = countryByCode.get(value);
+  const lang = useLocale();
+  const t = copy[lang];
+  const countries = countriesIn(lang);
+  const selected = countries.find((country) => country.code === value);
 
   const results = useMemo(() => {
     const needle = normalize(query.trim()).replace(/^\+/, "");
     return needle ? countries.filter((country) => country.search.includes(needle)) : countries;
-  }, [query]);
+  }, [query, countries]);
 
   useEffect(() => {
     if (!open) return;
@@ -123,7 +135,7 @@ export function CountrySelect({ id, name, value, onChange, mode, invalid, descri
         {selected && <Flag code={selected.code} />}
         <span id={valueId} className={`truncate ${selected ? "" : "text-muted"}`}>
           {!selected ? (
-            mode === "country" ? "Select a country" : "Code"
+            mode === "country" ? t.selectCountry : t.code
           ) : mode === "country" ? (
             selected.name
           ) : (
@@ -149,8 +161,8 @@ export function CountrySelect({ id, name, value, onChange, mode, invalid, descri
             aria-controls={listId}
             aria-autocomplete="list"
             aria-activedescendant={results[active] ? `${listId}-${results[active].code}` : undefined}
-            aria-label={mode === "country" ? "Search countries" : "Search country codes"}
-            placeholder={mode === "country" ? "Search countries" : "Search country or code"}
+            aria-label={mode === "country" ? t.searchCountries : t.searchCodes}
+            placeholder={mode === "country" ? t.searchCountries : t.searchCodesPlaceholder}
             autoComplete="off"
             enterKeyHint="done"
             value={query}
@@ -161,7 +173,7 @@ export function CountrySelect({ id, name, value, onChange, mode, invalid, descri
             onKeyDown={onSearchKey}
             className="block w-full border-b border-line bg-transparent px-4 py-3 text-base text-ink placeholder:text-muted focus:outline-none"
           />
-          <ul ref={list} id={listId} role="listbox" aria-label="Countries" className="max-h-72 overflow-y-auto overscroll-contain py-1">
+          <ul ref={list} id={listId} role="listbox" aria-label={t.countries} className="max-h-72 overflow-y-auto overscroll-contain py-1">
             {results.map((country, index) => (
               <li
                 key={country.code}
@@ -185,7 +197,7 @@ export function CountrySelect({ id, name, value, onChange, mode, invalid, descri
                 )}
               </li>
             ))}
-            {results.length === 0 && <li className="px-4 py-3 text-sm text-muted">No country matches “{query}”.</li>}
+            {results.length === 0 && <li className="px-4 py-3 text-sm text-muted">{t.noMatch(query)}</li>}
           </ul>
         </div>
       )}

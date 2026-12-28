@@ -2,6 +2,8 @@
 // English names in Intl.DisplayNames, with a few names made more formal.
 // United States first, then alphabetical. Flags: public/flags (country-flag-icons, MIT).
 
+import type { Locale } from "@/i18n/config";
+
 export type Country = { code: string; name: string; dial: string; search: string };
 
 const rows: [code: string, name: string, dial: string, aliases?: string][] = [
@@ -266,3 +268,28 @@ export const countries: Country[] = rows.map(([code, name, dial, aliases = ""]) 
 export const countryByCode = new Map(countries.map((country) => [country.code, country]));
 
 export const defaultCountry = "US";
+
+const names: Partial<Record<Locale, Intl.DisplayNames>> = {};
+const lists: Partial<Record<Locale, Country[]>> = {};
+
+/** A country's name in a language, from the browser's or server's own translations. */
+export function countryName(code: string, lang: Locale) {
+  const english = countryByCode.get(code)?.name ?? code;
+  if (lang === "en") return english;
+  const name = (names[lang] ??= new Intl.DisplayNames([lang], { type: "region" })).of(code);
+  return name && name !== code ? name : english;
+}
+
+/**
+ * Every country, named in `lang`: United States first, then alphabetical.
+ * Searching finds a country by its name in either language.
+ */
+export function countriesIn(lang: Locale): Country[] {
+  if (lang === "en") return countries;
+  return (lists[lang] ??= countries
+    .map((country) => {
+      const name = countryName(country.code, lang);
+      return { ...country, name, search: `${normalize(name)} ${country.search}` };
+    })
+    .sort((a, b) => (a.code === defaultCountry ? -1 : b.code === defaultCountry ? 1 : a.name.localeCompare(b.name, lang))));
+}

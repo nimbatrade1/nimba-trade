@@ -1,8 +1,9 @@
 import Image from "next/image";
 import type { SitePhoto } from "@/content/images";
+import { getLocale } from "@/i18n/server";
 
 /** Fills its frame. The parent sets the aspect ratio through className. */
-export function Photo({
+export async function Photo({
   photo,
   sizes,
   className = "",
@@ -15,11 +16,12 @@ export function Photo({
   position?: string;
   preload?: boolean;
 }) {
+  const lang = await getLocale();
   return (
     <div className={`relative overflow-hidden bg-surface ${preload ? "" : "reveal-photo"} ${className}`}>
       <Image
         src={photo.src}
-        alt={photo.alt}
+        alt={photo.alt[lang]}
         fill
         sizes={sizes}
         placeholder="blur"

@@ -4,11 +4,18 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { navigation, site } from "@/config/site";
+import { localize, splitLocale } from "@/i18n/config";
+import { ui } from "@/i18n/ui";
 import { BrandMark } from "./brand-mark";
 import { ButtonLink } from "./button";
+import { LanguageSwitch } from "./language-switch";
+import { useLocale } from "./locale-provider";
+import { ThemeChoice, ThemeToggle } from "./theme-switch";
 
 export function SiteHeader() {
-  const pathname = usePathname();
+  const lang = useLocale();
+  const t = ui[lang];
+  const { path: pathname } = splitLocale(usePathname());
   const [open, setOpen] = useState(false);
   const toggle = useRef<HTMLButtonElement>(null);
 
@@ -19,7 +26,7 @@ export function SiteHeader() {
       setOpen(false);
       toggle.current?.focus();
     };
-    const desktop = window.matchMedia("(min-width: 64rem)");
+    const desktop = window.matchMedia("(min-width: 80rem)");
     const onResize = () => desktop.matches && setOpen(false);
 
     document.documentElement.style.overflow = "hidden";
@@ -40,47 +47,54 @@ export function SiteHeader() {
   return (
     <header style={{ viewTransitionName: "site-header" }} className="sticky top-0 z-40 border-b border-line bg-paper/85 backdrop-blur-lg backdrop-saturate-150">
       <div className="wrap flex h-16 items-center justify-between gap-6 lg:h-20">
-        <Link href="/" onClick={close} className="flex min-h-11 items-center">
+        <Link href={localize(lang, "/")} onClick={close} className="flex min-h-11 min-w-0 items-center">
           <BrandMark />
         </Link>
 
-        <nav aria-label="Main" className="hidden items-center gap-9 lg:flex">
-          {navigation.map(({ label, href }) => (
-            <Link
-              key={href}
-              href={href}
-              aria-current={current(href)}
-              className="type-small link-line py-2 text-ink"
-            >
-              {label}
-            </Link>
-          ))}
-          <ButtonLink href="/contact" size="compact">
-            Contact Us
-          </ButtonLink>
-        </nav>
+        <div className="flex items-center gap-7">
+          <nav aria-label={t.mainNav} className="hidden items-center gap-7 xl:flex 2xl:gap-9">
+            {navigation.map(({ label, href }) => (
+              <Link
+                key={href}
+                href={localize(lang, href)}
+                aria-current={current(href)}
+                className="type-small link-line py-2 whitespace-nowrap text-ink"
+              >
+                {label[lang]}
+              </Link>
+            ))}
+            <ButtonLink href={localize(lang, "/contact")} size="compact" className="whitespace-nowrap">
+              {t.contactUs}
+            </ButtonLink>
+          </nav>
 
-        <button
-          ref={toggle}
-          type="button"
-          aria-expanded={open}
-          aria-controls="mobile-menu"
-          aria-label={open ? "Close menu" : "Open menu"}
-          onClick={() => setOpen(!open)}
-          className="-mr-2.5 flex size-11 items-center justify-center text-ink lg:hidden"
-        >
-          <span className="relative block h-2.5 w-6" aria-hidden="true">
-            <span className={`${bar} top-0 ${open ? "translate-y-[4.5px] rotate-45" : ""}`} />
-            <span className={`${bar} bottom-0 ${open ? "-translate-y-[4.5px] -rotate-45" : ""}`} />
-          </span>
-        </button>
+          <div className="flex items-center xl:-mr-2.5">
+            <LanguageSwitch />
+            <ThemeToggle className="max-xl:hidden" />
+
+            <button
+              ref={toggle}
+              type="button"
+              aria-expanded={open}
+              aria-controls="mobile-menu"
+              aria-label={open ? t.closeMenu : t.openMenu}
+              onClick={() => setOpen(!open)}
+              className="-mr-2.5 ml-1 flex size-11 items-center justify-center text-ink xl:hidden"
+            >
+              <span className="relative block h-2.5 w-6" aria-hidden="true">
+                <span className={`${bar} top-0 ${open ? "translate-y-[4.5px] rotate-45" : ""}`} />
+                <span className={`${bar} bottom-0 ${open ? "-translate-y-[4.5px] -rotate-45" : ""}`} />
+              </span>
+            </button>
+          </div>
+        </div>
       </div>
 
       <nav
         id="mobile-menu"
-        aria-label="Mobile"
+        aria-label={t.mobileNav}
         inert={!open}
-        className={`absolute inset-x-0 top-full h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain border-t border-line bg-paper transition-[opacity,visibility] duration-300 lg:hidden ${
+        className={`absolute inset-x-0 top-full h-[calc(100dvh-4rem)] overflow-y-auto lg:h-[calc(100dvh-5rem)] overscroll-contain border-t border-line bg-paper transition-[opacity,visibility] duration-300 xl:hidden ${
           open ? "visible opacity-100" : "invisible opacity-0"
         }`}
       >
@@ -88,17 +102,20 @@ export function SiteHeader() {
           {navigation.map(({ label, href }) => (
             <Link
               key={href}
-              href={href}
+              href={localize(lang, href)}
               onClick={close}
               aria-current={current(href)}
               className="block border-b border-line py-5 font-display text-[1.75rem] leading-tight font-light tracking-[-0.012em] text-ink aria-[current]:border-gold"
             >
-              {label}
+              {label[lang]}
             </Link>
           ))}
+          <div className="mt-10">
+            <ThemeChoice />
+          </div>
           <div className="mt-auto pt-10">
-            <ButtonLink href="/contact" onClick={close} className="w-full">
-              Contact Us
+            <ButtonLink href={localize(lang, "/contact")} onClick={close} className="w-full">
+              {t.contactUs}
             </ButtonLink>
             <a
               href={`mailto:${site.email}`}

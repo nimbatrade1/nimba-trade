@@ -17,10 +17,12 @@ export function BrandMark({ large = false }: { large?: boolean }) {
       />
       <span
         className={`font-display leading-none tracking-[-0.01em] ${
-          large ? "text-[1.1875rem] lg:text-[1.375rem]" : "text-[1.1875rem] whitespace-nowrap sm:text-[1.25rem] lg:text-[1.375rem]"
+          large ? "text-[1.1875rem] lg:text-[1.375rem]" : "text-[1.1875rem] whitespace-nowrap max-sm:leading-[1.05] sm:text-[1.25rem] lg:text-[1.375rem]"
         }`}
       >
-        {site.wordmark.primary} {site.wordmark.secondary}
+        {/* On phones the name sits on two lines beside the logo, leaving room for the language and menu buttons. */}
+        <span className={large ? "" : "max-sm:block"}>{site.wordmark.primary}</span>{" "}
+        <span className={large ? "" : "max-sm:block"}>{site.wordmark.secondary}</span>
       </span>
     </span>
   );

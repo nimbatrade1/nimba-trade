@@ -4,6 +4,7 @@ import { useSearchParams } from "next/navigation";
 import { Suspense, useId, useState } from "react";
 import { inquiryForms, inquiryFromUrl, type InquiryType, type RequestType } from "@/content/inquiries";
 import { InquiryForm } from "./inquiry-form";
+import { useLocale } from "./locale-provider";
 
 type Props = { types: InquiryType[]; legend?: string; defaultProduct?: string };
 
@@ -33,6 +34,7 @@ function Switcher({
   request,
 }: Props & { selected: InquiryType; request?: RequestType }) {
   const name = useId();
+  const lang = useLocale();
   // The router applies URL changes a moment later, so respond to clicks from
   // local state and follow the URL only when it changes.
   const [selected, setSelected] = useState(fromUrl);
@@ -71,13 +73,13 @@ function Switcher({
                 aria-describedby={`${name}-description`}
                 className="sr-only"
               />
-              {inquiryForms[type].label}
+              {inquiryForms[type].label[lang]}
             </label>
           ))}
         </div>
       </fieldset>
       <p id={`${name}-description`} aria-live="polite" className="type-small mt-3 text-muted">
-        {inquiryForms[selected].description}
+        {inquiryForms[selected].description[lang]}
       </p>
       <div className="mt-8">{form}</div>
     </>

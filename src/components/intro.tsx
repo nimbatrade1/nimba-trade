@@ -3,12 +3,12 @@ import { site } from "@/config/site";
 
 /**
  * Runs before the first paint. Plays the opening once per browser session, on
- * the home page only, and never for visitors who ask for reduced motion. Any
+ * the home page only (English or French), and never for visitors who ask for reduced motion. Any
  * tap, key or scroll skips it. Without JavaScript the opening never appears.
  */
 const script = `(function () {
   try {
-    if (location.pathname !== "/" || sessionStorage.getItem("intro")) return;
+    if ((location.pathname !== "/" && location.pathname !== "/fr") || sessionStorage.getItem("intro")) return;
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     sessionStorage.setItem("intro", "seen");
   } catch (e) { return; }

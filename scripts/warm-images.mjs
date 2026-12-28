@@ -21,7 +21,10 @@ try {
   await waitForServer();
 
   const manifest = JSON.parse(await readFile(".next/prerender-manifest.json", "utf8"));
-  const pages = Object.keys(manifest.routes).filter((route) => !/\.\w+$/.test(route));
+  // Pages are built as /en/... and /fr/...; English is served without its prefix.
+  const pages = Object.keys(manifest.routes)
+    .filter((route) => !/\.\w+$/.test(route))
+    .map((route) => route.replace(/^\/en(?=\/|$)/, "") || "/");
 
   const images = new Set();
   for (const page of pages) {

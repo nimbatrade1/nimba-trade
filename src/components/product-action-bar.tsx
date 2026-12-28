@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { ui } from "@/i18n/ui";
 import { InquiryLink } from "./inquiry-link";
+import { useLocale } from "./locale-provider";
 
 /**
  * Phones only: keeps the two inquiry buttons at the bottom of the screen once
@@ -9,6 +11,7 @@ import { InquiryLink } from "./inquiry-link";
  * while the inquiry form is on screen.
  */
 export function ProductActionBar({ sampleHref, bulkHref }: { sampleHref: string; bulkHref: string }) {
+  const t = ui[useLocale()];
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
@@ -37,10 +40,10 @@ export function ProductActionBar({ sampleHref, bulkHref }: { sampleHref: string;
     >
       <div className="grid grid-cols-2 gap-3">
         <InquiryLink href={sampleHref} size="compact" className="w-full px-3! text-[0.9375rem]! whitespace-nowrap">
-          Request a Sample
+          {t.barSample}
         </InquiryLink>
         <InquiryLink href={bulkHref} size="compact" variant="outline" className="w-full px-3! text-[0.9375rem]! whitespace-nowrap">
-          Bulk Supply
+          {t.barBulk}
         </InquiryLink>
       </div>
     </div>

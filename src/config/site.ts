@@ -1,3 +1,5 @@
+import type { Text } from "@/i18n/config";
+
 /**
  * Single source of truth for the brand.
  *
@@ -21,12 +23,18 @@ export const site = {
     width: 531,
     height: 240,
   },
-  /** Colour theme for the whole site: "black" or "light". */
-  theme: "black" as "black" | "light",
+  /** Default colour theme: "black" or "light". Visitors can switch in the menu. */
+  theme: "black" as Theme,
+  /** The brand slogan, in English on every language version. */
   tagline: "Africa to the world.",
-  proposition: "Connecting African Agricultural Supply with Global Markets.",
-  description:
-    "Nimba Trade Group sources and coordinates agricultural commodities for international manufacturers, processors, importers and distributors.",
+  proposition: {
+    en: "Connecting African Agricultural Supply with Global Markets.",
+    fr: "Relier l’offre agricole africaine aux marchés mondiaux.",
+  } as Text,
+  description: {
+    en: "Nimba Trade Group sources and coordinates agricultural commodities for international manufacturers, processors, importers and distributors.",
+    fr: "Nimba Trade Group approvisionne et coordonne des matières premières agricoles pour des fabricants, transformateurs, importateurs et distributeurs internationaux.",
+  } as Text,
   url: "https://nimbatrade.com",
   displayDomain: "NimbaTrade.com",
   email: "trade@NimbaTrade.com",
@@ -38,6 +46,8 @@ export const site = {
   } as Record<string, string | null>,
 } as const;
 
+export type Theme = "black" | "light";
+
 export const socialLinks = Object.entries(site.social).flatMap(([label, href]) =>
   href ? [{ label, href }] : [],
 );
@@ -48,15 +58,16 @@ export const socialLinks = Object.entries(site.social).flatMap(([label, href]) =
  */
 export const indexingEnabled = process.env.SITE_INDEXING === "true";
 
-export const navigation = [
-  { label: "Home", href: "/" },
-  { label: "Products", href: "/products" },
-  { label: "About Us", href: "/about" },
-  { label: "Sourcing & Trade", href: "/sourcing-trade" },
-] as const;
+/** Paths are in English; use localize() from @/i18n/config to link to them. */
+export const navigation: { label: Text; href: string }[] = [
+  { label: { en: "Home", fr: "Accueil" }, href: "/" },
+  { label: { en: "Products", fr: "Produits" }, href: "/products" },
+  { label: { en: "About Us", fr: "À propos" }, href: "/about" },
+  { label: { en: "Sourcing & Trade", fr: "Approvisionnement" }, href: "/sourcing-trade" },
+];
 
-export const legalNavigation = [
-  { label: "Privacy Policy", href: "/privacy" },
-  { label: "Terms of Use", href: "/terms" },
-  { label: "Image Credits", href: "/image-credits" },
-] as const;
+export const legalNavigation: { label: Text; href: string }[] = [
+  { label: { en: "Privacy Policy", fr: "Confidentialité" }, href: "/privacy" },
+  { label: { en: "Terms of Use", fr: "Conditions d’utilisation" }, href: "/terms" },
+  { label: { en: "Image Credits", fr: "Crédits photos" }, href: "/image-credits" },
+];
