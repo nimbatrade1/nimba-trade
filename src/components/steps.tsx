@@ -8,7 +8,7 @@ export function Steps({ items, numbered = false }: { items: Step[]; numbered?: b
       {items.map(({ title, body }, index) => (
         <li
           key={title}
-          className={`grid items-baseline gap-x-6 gap-y-2 border-t border-line py-6 lg:py-7 ${
+          className={`reveal grid items-baseline gap-x-6 gap-y-2 border-t border-line py-6 lg:py-7 ${
             numbered
               ? "grid-cols-[2rem_1fr] md:grid-cols-[2rem_13rem_1fr] lg:gap-x-8"
               : "md:grid-cols-[14rem_1fr] lg:gap-x-8"

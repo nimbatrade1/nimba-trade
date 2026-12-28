@@ -2,14 +2,15 @@
 
 import { useSearchParams } from "next/navigation";
 import { Suspense, useId, useState } from "react";
-import { inquiryForms, type InquiryType } from "@/content/inquiries";
+import { inquiryForms, inquiryFromUrl, type InquiryType, type RequestType } from "@/content/inquiries";
 import { InquiryForm } from "./inquiry-form";
 
-type Props = { types: InquiryType[]; legend: string; defaultProduct?: string };
+type Props = { types: InquiryType[]; legend?: string; defaultProduct?: string };
 
 /**
- * One form with a choice of inquiry type. The URL (?inquiry=...) holds the
- * choice, so buttons anywhere on the site can open the right one.
+ * The inquiry form, with a choice of form when `types` has more than one. The
+ * URL (?inquiry=...) holds the choice and the inquiry type, so buttons anywhere
+ * on the site can open the right one.
  */
 export function InquirySwitcher(props: Props) {
   return (
@@ -20,11 +21,17 @@ export function InquirySwitcher(props: Props) {
 }
 
 function SwitcherFromUrl(props: Props) {
-  const requested = useSearchParams().get("inquiry") as InquiryType;
-  return <Switcher {...props} selected={props.types.includes(requested) ? requested : props.types[0]} />;
+  const { type, request } = inquiryFromUrl(useSearchParams().get("inquiry"));
+  return <Switcher {...props} selected={props.types.includes(type) ? type : props.types[0]} request={request} />;
 }
 
-function Switcher({ types, legend, defaultProduct, selected: fromUrl }: Props & { selected: InquiryType }) {
+function Switcher({
+  types,
+  legend,
+  defaultProduct,
+  selected: fromUrl,
+  request,
+}: Props & { selected: InquiryType; request?: RequestType }) {
   const name = useId();
   // The router applies URL changes a moment later, so respond to clicks from
   // local state and follow the URL only when it changes.
@@ -41,6 +48,9 @@ function Switcher({ types, legend, defaultProduct, selected: fromUrl }: Props & 
     url.searchParams.set("inquiry", type);
     window.history.replaceState(null, "", url);
   }
+
+  const form = <InquiryForm type={selected} defaultProduct={defaultProduct} defaultRequest={request} />;
+  if (types.length < 2) return form;
 
   return (
     <>
@@ -69,9 +79,7 @@ function Switcher({ types, legend, defaultProduct, selected: fromUrl }: Props & 
       <p id={`${name}-description`} aria-live="polite" className="type-small mt-3 text-muted">
         {inquiryForms[selected].description}
       </p>
-      <div className="mt-8">
-        <InquiryForm type={selected} defaultProduct={defaultProduct} />
-      </div>
+      <div className="mt-8">{form}</div>
     </>
   );
 }

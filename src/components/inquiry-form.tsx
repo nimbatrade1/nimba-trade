@@ -1,15 +1,27 @@
 "use client";
 
 import Link from "next/link";
-import { startTransition, useActionState, useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { startTransition, useActionState, useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { submitInquiry, type InquiryState } from "@/app/actions";
 import { site } from "@/config/site";
-import { inquiryForms, type Field, type InquiryType } from "@/content/inquiries";
+import { defaultCountry } from "@/content/countries";
+import {
+  defaultVolumeUnit,
+  formFields,
+  inquiryForms,
+  requestTypes,
+  volumeUnits,
+  type Field,
+  type FieldName,
+  type InquiryType,
+  type RequestType,
+} from "@/content/inquiries";
 import { productOptions } from "@/content/products";
-import { formatInquiry, validateInquiry, type InquiryErrors } from "@/lib/inquiry";
+import { formatInquiry, validateInquiry, type InquiryErrors, type InquiryValues } from "@/lib/inquiry";
 import { buttonClass } from "./button";
+import { CountrySelect } from "./country-select";
 
-type Props = { type: InquiryType; defaultProduct?: string };
+type Props = { type: InquiryType; defaultProduct?: string; defaultRequest?: RequestType };
 
 /** Remounts the form after a successful inquiry so that another can be sent. */
 export function InquiryForm(props: Props) {
@@ -17,18 +29,32 @@ export function InquiryForm(props: Props) {
   return <Form key={round} {...props} onRestart={() => setRound(round + 1)} />;
 }
 
-function Form({ type, defaultProduct, onRestart }: Props & { onRestart: () => void }) {
+function Form({ type, defaultProduct, defaultRequest, onRestart }: Props & { onRestart: () => void }) {
   const [state, action, pending] = useActionState<InquiryState, FormData>(submitInquiry, { status: "idle" });
   const [clientErrors, setClientErrors] = useState<InquiryErrors | null>(null);
   const formRef = useRef<HTMLFormElement>(null);
   const resultRef = useRef<HTMLDivElement>(null);
   const form = inquiryForms[type];
   const errors = clientErrors ?? state.errors ?? {};
+  const kept = state.values ?? {};
+
+  // The dialing code follows the country until the visitor picks one themselves.
+  const [country, setCountry] = useState(kept.country || defaultCountry);
+  const [phoneCountry, setPhoneCountry] = useState(kept.phoneCountry || defaultCountry);
+  const [dialChosen, setDialChosen] = useState(Boolean(kept.phoneCountry));
+
+  // Buttons elsewhere on the page change ?inquiry=…, which arrives here as defaultRequest.
+  const [request, setRequest] = useState<string>(kept.requestType || defaultRequest || "");
+  const [lastDefault, setLastDefault] = useState(defaultRequest);
+  if (defaultRequest !== lastDefault) {
+    setLastDefault(defaultRequest);
+    if (defaultRequest) setRequest(defaultRequest);
+  }
 
   useEffect(() => {
     if (state.status === "success" || state.status === "undelivered") resultRef.current?.focus();
-    if (state.status === "invalid") formRef.current?.querySelector<HTMLElement>("[aria-invalid=true]")?.focus();
-  }, [state]);
+    if (state.status === "invalid") focusField(formRef.current, firstError(type, state.errors));
+  }, [state, type]);
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     // Submitting by hand keeps what was typed: React resets a form after its action runs.
@@ -37,24 +63,19 @@ function Form({ type, defaultProduct, onRestart }: Props & { onRestart: () => vo
     const data = new FormData(event.currentTarget);
     const result = validateInquiry(type, data);
     setClientErrors(result.valid ? null : result.errors);
-    if (result.valid) {
-      startTransition(() => action(data));
-    } else {
-      const first = form.fields.find((field) => result.errors[field.name]);
-      const control = first && event.currentTarget.elements.namedItem(first.name);
-      if (control instanceof HTMLElement) control.focus();
-    }
+    if (result.valid) startTransition(() => action(data));
+    else focusField(event.currentTarget, firstError(type, result.errors));
   }
 
-  function clearError(name: string) {
+  function clearError(name: FieldName) {
     if (name in errors) setClientErrors({ ...errors, [name]: undefined });
   }
 
   if (state.status === "success") {
     return (
-      <div ref={resultRef} tabIndex={-1} role="status" className="motion-safe:animate-[rise_450ms_ease-out] border border-gold p-6 sm:p-8 outline-none">
+      <div ref={resultRef} tabIndex={-1} role="status" className="border border-gold p-6 outline-none motion-safe:animate-[rise_450ms_ease-out] sm:p-8">
         <h3 className="type-sub text-ink">Your inquiry has been sent.</h3>
-        <p className="mt-3 max-w-[34rem] type-body text-muted">
+        <p className="type-body mt-3 max-w-[34rem] text-muted">
           Thank you. We will reply to the email address you gave us. If you need to add anything, write to{" "}
           <a href={`mailto:${site.email}`} className="text-ink underline decoration-gold underline-offset-4">
             {site.email}
@@ -73,6 +94,40 @@ function Form({ type, defaultProduct, onRestart }: Props & { onRestart: () => vo
     ? `mailto:${site.email}?subject=${encodeURIComponent(draft.subject)}&body=${encodeURIComponent(draft.text)}`
     : `mailto:${site.email}`;
 
+  const field = (f: Field) => (
+    <FormField
+      key={f.name}
+      field={f}
+      error={errors[f.name]}
+      kept={kept}
+      defaultProduct={defaultProduct}
+      onEdit={() => clearError(f.name)}
+      country={{
+        value: country,
+        onChange: (code) => {
+          setCountry(code);
+          if (!dialChosen) setPhoneCountry(code);
+          clearError("country");
+        },
+      }}
+      phoneCountry={{
+        value: phoneCountry,
+        onChange: (code) => {
+          setPhoneCountry(code);
+          setDialChosen(true);
+          clearError("phone");
+        },
+      }}
+      request={{
+        value: request,
+        onChange: (value) => {
+          setRequest(value);
+          clearError("requestType");
+        },
+      }}
+    />
+  );
+
   return (
     <form ref={formRef} action={action} onSubmit={onSubmit} noValidate aria-label={form.title}>
       <input type="hidden" name="inquiryType" value={type} />
@@ -83,22 +138,19 @@ function Form({ type, defaultProduct, onRestart }: Props & { onRestart: () => vo
         </label>
       </div>
 
-      <div className="grid gap-x-6 gap-y-6 sm:grid-cols-2">
-        {form.fields.map((field) => (
-          <FormField
-            key={field.name}
-            field={field}
-            error={errors[field.name]}
-            defaultValue={state.values?.[field.name] ?? (field.kind === "product" ? defaultProduct : undefined)}
-            onEdit={() => clearError(field.name)}
-          />
+      <div className="space-y-10">
+        {form.sections.map((section) => (
+          <fieldset key={section.title} className="border-t border-line pt-6">
+            <legend className="float-left mb-6 w-full type-eyebrow">{section.title}</legend>
+            <div className="clear-left grid gap-x-6 gap-y-6 sm:grid-cols-2">{section.fields.map(field)}</div>
+          </fieldset>
         ))}
       </div>
 
       {state.status === "undelivered" && !pending && (
-        <div ref={resultRef} tabIndex={-1} role="alert" className="mt-8 border border-alert p-5 sm:p-6 outline-none">
+        <div ref={resultRef} tabIndex={-1} role="alert" className="mt-8 border border-alert p-5 outline-none sm:p-6">
           <h3 className="type-sub text-ink">Your inquiry was not sent.</h3>
-          <p className="mt-2 max-w-[34rem] type-body text-muted">
+          <p className="type-body mt-2 max-w-[34rem] text-muted">
             The form could not deliver your message. Everything you typed is still here. You can send the same
             details by email to {site.email} instead.
           </p>
@@ -108,7 +160,7 @@ function Form({ type, defaultProduct, onRestart }: Props & { onRestart: () => vo
         </div>
       )}
 
-      <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
+      <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-4">
         <button
           type="submit"
           aria-disabled={pending}
@@ -117,7 +169,7 @@ function Form({ type, defaultProduct, onRestart }: Props & { onRestart: () => vo
           {pending ? "Sending…" : form.submitLabel}
         </button>
         <p className="text-sm text-muted">
-          We use these details to respond to your inquiry.{" "}
+          We use these details only to respond to your inquiry.{" "}
           <Link href="/privacy" className="text-ink underline decoration-gold underline-offset-4 hover:decoration-ink">
             Privacy Policy
           </Link>
@@ -127,42 +179,61 @@ function Form({ type, defaultProduct, onRestart }: Props & { onRestart: () => vo
   );
 }
 
+const firstError = (type: InquiryType, errors?: InquiryErrors) =>
+  formFields(type).find((f) => errors?.[f.name])?.name;
+
+function focusField(form: HTMLFormElement | null, name?: FieldName) {
+  if (!name) return;
+  form?.querySelector<HTMLElement>(`[data-field="${name}"] [data-control]`)?.focus();
+}
+
 const controlClass =
-  "mt-2 block w-full border border-muted/80 bg-card min-h-13 px-4 py-3 text-base text-ink transition-colors hover:border-muted focus:border-gold focus:outline-1 focus:outline-offset-0 focus:outline-gold aria-invalid:border-alert";
+  "block w-full border border-muted/80 bg-card min-h-13 px-4 py-3 text-base text-ink transition-colors hover:border-muted focus:border-gold focus:outline-1 focus:outline-offset-0 focus:outline-gold aria-invalid:border-alert";
+const selectClass = `${controlClass} appearance-none bg-[url(/chevron.svg)] bg-[position:right_1rem_center] bg-no-repeat pr-11`;
+
+type Controlled = { value: string; onChange: (value: string) => void };
 
 function FormField({
   field,
   error,
-  defaultValue,
+  kept,
+  defaultProduct,
   onEdit,
+  country,
+  phoneCountry,
+  request,
 }: {
   field: Field;
   error?: string;
-  defaultValue?: string;
+  kept: InquiryValues;
+  defaultProduct?: string;
   onEdit: () => void;
+  country: Controlled;
+  phoneCountry: Controlled;
+  request: Controlled;
 }) {
   const id = useId();
-  const control = {
-    id,
+  const hintId = field.hint ? `${id}-hint` : undefined;
+  const errorId = error ? `${id}-error` : undefined;
+  const describedBy = [hintId, errorId].filter(Boolean).join(" ") || undefined;
+  const wide = field.kind === "textarea" || field.kind === "choice" || field.kind === "volume" || field.kind === "phone";
+  const common = {
     name: field.name,
-    defaultValue,
     required: field.required,
     "aria-invalid": error ? true : undefined,
-    "aria-describedby": [field.hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(" ") || undefined,
+    "aria-describedby": describedBy,
+    "data-control": true,
     onChange: onEdit,
-    className: controlClass,
   };
 
-  return (
-    <div className={field.kind === "textarea" ? "sm:col-span-2" : undefined}>
-      <label htmlFor={id} className="type-small text-ink">
-        {field.label}
-        {!field.required && <span className="text-muted"> (optional)</span>}
-      </label>
-      {field.kind === "textarea" ? (
-        <textarea {...control} rows={6} maxLength={field.maxLength} />
-      ) : field.kind === "product" ? (
-        <select {...control} defaultValue={defaultValue ?? ""} className={`${controlClass} appearance-none bg-[url(/chevron.svg)] bg-[position:right_1rem_center] bg-no-repeat pr-11`}>
+  let control: ReactNode;
+  switch (field.kind) {
+    case "textarea":
+      control = <textarea {...common} id={id} rows={5} maxLength={field.maxLength} defaultValue={kept[field.name]} className={`${controlClass} mt-2`} />;
+      break;
+    case "product":
+      control = (
+        <select {...common} id={id} defaultValue={kept.product || defaultProduct || ""} className={`${selectClass} mt-2`}>
           <option value="" disabled>
             Select a product
           </option>
@@ -170,19 +241,116 @@ function FormField({
             <option key={option}>{option}</option>
           ))}
         </select>
-      ) : (
-        <input {...control} type={field.kind} autoComplete={field.autoComplete} maxLength={field.maxLength} />
-      )}
+      );
+      break;
+    case "country":
+      control = (
+        <CountrySelect id={id} labelledBy={`${id}-label`} name="country" mode="country" value={country.value} onChange={country.onChange} invalid={Boolean(error)} describedBy={describedBy} className="mt-2" />
+      );
+      break;
+    case "phone":
+      control = (
+        <div className="mt-2 grid grid-cols-[7.5rem_1fr] gap-2">
+          <span id={`${id}-code-label`} hidden>
+            Country code
+          </span>
+          <CountrySelect id={`${id}-code`} labelledBy={`${id}-code-label`} control={false} name="phoneCountry" mode="dial" value={phoneCountry.value} onChange={phoneCountry.onChange} describedBy={describedBy} />
+          <input
+            {...common}
+            id={id}
+            type="tel"
+            inputMode="tel"
+            autoComplete={field.autoComplete}
+            maxLength={field.maxLength}
+            defaultValue={kept.phone}
+            placeholder="Number"
+            className={controlClass}
+          />
+        </div>
+      );
+      break;
+    case "volume":
+      control = (
+        <div className="mt-2 grid grid-cols-[minmax(0,1fr)_12rem] gap-2 max-[22rem]:grid-cols-1">
+          <input
+            {...common}
+            id={id}
+            type="text"
+            inputMode="decimal"
+            maxLength={field.maxLength}
+            defaultValue={kept.volume}
+            placeholder="e.g. 20"
+            className={controlClass}
+          />
+          <select name="volumeUnit" aria-label="Unit" defaultValue={kept.volumeUnit || defaultVolumeUnit} className={selectClass}>
+            {volumeUnits.map((unit) => (
+              <option key={unit.value} value={unit.value}>
+                {unit.label}
+              </option>
+            ))}
+          </select>
+        </div>
+      );
+      break;
+    case "choice":
+      return (
+        <fieldset data-field={field.name} className="sm:col-span-2" aria-describedby={describedBy} aria-invalid={error ? true : undefined}>
+          <legend className="type-small text-ink">{field.label}</legend>
+          <div className="mt-2 grid gap-2 sm:grid-cols-2">
+            {requestTypes.map((option, index) => (
+              <label
+                key={option.value}
+                className={`flex min-h-13 cursor-pointer items-center gap-3 border px-4 py-3 text-base text-ink transition-colors has-checked:border-gold has-checked:bg-gold/10 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-gold ${
+                  error ? "border-alert" : "border-muted/80 hover:border-muted"
+                }`}
+              >
+                <input
+                  type="radio"
+                  name={field.name}
+                  value={option.value}
+                  checked={request.value === option.value}
+                  onChange={() => request.onChange(option.value)}
+                  data-control={index === 0 || undefined}
+                  className="size-4 shrink-0 accent-gold"
+                />
+                {option.label}
+              </label>
+            ))}
+          </div>
+          <Messages field={field} error={error} hintId={hintId} errorId={errorId} />
+        </fieldset>
+      );
+    default:
+      control = (
+        <input {...common} id={id} type={field.kind} autoComplete={field.autoComplete} maxLength={field.maxLength} defaultValue={kept[field.name]} className={`${controlClass} mt-2`} />
+      );
+  }
+
+  return (
+    <div data-field={field.name} className={wide ? "sm:col-span-2" : undefined}>
+      <label id={`${id}-label`} htmlFor={id} className="type-small text-ink">
+        {field.label}
+        {!field.required && <span className="text-muted"> (optional)</span>}
+      </label>
+      {control}
+      <Messages field={field} error={error} hintId={hintId} errorId={errorId} />
+    </div>
+  );
+}
+
+function Messages({ field, error, hintId, errorId }: { field: Field; error?: string; hintId?: string; errorId?: string }) {
+  return (
+    <>
       {error && (
-        <p id={`${id}-error`} className="mt-2 text-sm text-alert">
+        <p id={errorId} className="mt-2 text-sm text-alert">
           {error}
         </p>
       )}
       {field.hint && (
-        <p id={`${id}-hint`} className="mt-2 text-sm text-muted">
+        <p id={hintId} className="mt-2 text-sm text-muted">
           {field.hint}
         </p>
       )}
-    </div>
+    </>
   );
 }

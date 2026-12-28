@@ -16,7 +16,7 @@ export function Photo({
   preload?: boolean;
 }) {
   return (
-    <div className={`relative overflow-hidden bg-surface ${className}`}>
+    <div className={`relative overflow-hidden bg-surface ${preload ? "" : "reveal-photo"} ${className}`}>
       <Image
         src={photo.src}
         alt={photo.alt}

@@ -38,7 +38,7 @@ export function SiteHeader() {
   const bar = "absolute left-0 h-px w-6 bg-current transition-transform duration-300";
 
   return (
-    <header style={{ viewTransitionName: "site-header" }} className="sticky top-0 z-40 border-b border-line bg-paper">
+    <header style={{ viewTransitionName: "site-header" }} className="sticky top-0 z-40 border-b border-line bg-paper/85 backdrop-blur-lg backdrop-saturate-150">
       <div className="wrap flex h-16 items-center justify-between gap-6 lg:h-20">
         <Link href="/" onClick={close} className="flex min-h-11 items-center">
           <BrandMark />
@@ -50,7 +50,7 @@ export function SiteHeader() {
               key={href}
               href={href}
               aria-current={current(href)}
-              className="type-small border-b border-transparent py-2 text-ink transition-colors hover:border-ink/30 aria-[current]:border-gold"
+              className="type-small link-line py-2 text-ink"
             >
               {label}
             </Link>

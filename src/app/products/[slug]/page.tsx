@@ -49,7 +49,7 @@ function ProductDetails({ product }: { product: Product }) {
   ].filter((item): item is string => Boolean(item));
 
   return (
-    <dl className="border border-line bg-card">
+    <dl className="reveal border border-line bg-card">
       <Detail term="Suited to">{sentenceList(product.buyers)}</Detail>
       {origins.length > 0 && <Detail term="Origin">{origins.join(", ")}</Detail>}
       {grades.length > 0 && <Detail term="Grade">{grades.join(", ")}</Detail>}
@@ -102,7 +102,7 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
           sizes="(min-width: 1024px) 40vw, 100vw"
           className="aspect-[4/5] max-lg:order-last max-lg:aspect-square"
         />
-        <div>
+        <div className="reveal">
           <p className="type-eyebrow">Overview</p>
           <h2 className="type-heading mt-4">Product overview</h2>
           <div className="mt-5 max-w-[38rem] space-y-4 type-lead text-ink">
@@ -126,11 +126,7 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
             </p>
           </div>
           <div>
-            <InquirySwitcher
-              types={["bulk", "sample"]}
-              legend="What would you like to do?"
-              defaultProduct={product.name}
-            />
+            <InquirySwitcher types={["business"]} defaultProduct={product.name} />
           </div>
         </div>
       </section>

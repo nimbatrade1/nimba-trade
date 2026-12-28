@@ -1,100 +1,93 @@
-export const inquiryTypes = ["sample", "bulk", "buyer", "supplier", "general"] as const;
+/** Which form: buyers (the business inquiry) or suppliers introducing products. */
+export const inquiryTypes = ["business", "supplier"] as const;
 export type InquiryType = (typeof inquiryTypes)[number];
 
+export const requestTypes = [
+  { value: "bulk", label: "Bulk supply / wholesale" },
+  { value: "sample", label: "Request product samples" },
+  { value: "sample-and-bulk", label: "Samples and bulk supply" },
+  { value: "general", label: "General sourcing discussion" },
+] as const;
+export type RequestType = (typeof requestTypes)[number]["value"];
+
+export const volumeUnits = [
+  { value: "kg", label: "Kilograms (kg)" },
+  { value: "MT", label: "Metric tons (MT)" },
+  { value: "lbs", label: "Pounds (lbs)" },
+  { value: "containers", label: "Containers" },
+] as const;
+export const defaultVolumeUnit = "MT";
+
 export const fieldNames = [
+  "requestType",
   "fullName",
   "company",
   "email",
+  "phone",
+  "phoneCountry",
   "country",
   "product",
   "volume",
+  "volumeUnit",
   "message",
 ] as const;
 export type FieldName = (typeof fieldNames)[number];
 
+/**
+ * `phone` also sends `phoneCountry` (the dialing code's country), and
+ * `volume` also sends `volumeUnit`.
+ */
 export type Field = {
   name: FieldName;
   label: string;
-  kind: "text" | "email" | "product" | "textarea";
+  kind: "text" | "email" | "phone" | "country" | "product" | "volume" | "choice" | "textarea";
   required: boolean;
   maxLength: number;
   hint?: string;
   autoComplete?: string;
 };
 
-const person: Field[] = [
-  { name: "fullName", label: "Full name", kind: "text", required: true, maxLength: 120, autoComplete: "name" },
-  { name: "company", label: "Company name", kind: "text", required: true, maxLength: 160, autoComplete: "organization" },
-  { name: "email", label: "Business email", kind: "email", required: true, maxLength: 200, autoComplete: "email" },
-  { name: "country", label: "Country", kind: "text", required: true, maxLength: 100, autoComplete: "country-name" },
-];
+export type FormSection = { title: string; fields: Field[] };
 
-const message = (hint?: string): Field => ({
-  name: "message",
-  label: "Message",
-  kind: "textarea",
-  required: true,
-  maxLength: 3000,
-  hint,
-});
-
-const product: Field = {
-  name: "product",
-  label: "Product of interest",
-  kind: "product",
-  required: true,
-  maxLength: 120,
-};
-
-const volume: Field = {
-  name: "volume",
-  label: "Estimated purchase volume",
-  kind: "text",
-  required: false,
-  maxLength: 120,
-  hint: "Include the unit and frequency, such as tonnes per month.",
+const contact: FormSection = {
+  title: "Contact information",
+  fields: [
+    { name: "fullName", label: "Full name", kind: "text", required: true, maxLength: 120, autoComplete: "name" },
+    { name: "company", label: "Company name", kind: "text", required: true, maxLength: 160, autoComplete: "organization" },
+    { name: "email", label: "Business email", kind: "email", required: true, maxLength: 200, autoComplete: "email" },
+    { name: "phone", label: "Phone / WhatsApp", kind: "phone", required: true, maxLength: 40, autoComplete: "tel-national" },
+    { name: "country", label: "Country", kind: "country", required: true, maxLength: 2 },
+  ],
 };
 
 /** Drives rendering, browser validation, server validation and the email. */
 export const inquiryForms: Record<
   InquiryType,
-  { title: string; label: string; description: string; submitLabel: string; fields: Field[] }
+  { title: string; label: string; description: string; submitLabel: string; sections: FormSection[] }
 > = {
-  sample: {
-    title: "Sample request",
-    label: "Sample",
-    description: "Ask for a product sample to evaluate before you buy.",
-    submitLabel: "Request a Sample",
-    fields: [
-      ...person,
-      product,
-      volume,
-      message("Tell us the specification you need and where the sample should go."),
-    ],
-  },
-  bulk: {
-    title: "Bulk supply inquiry",
-    label: "Bulk supply",
-    description: "Discuss a one-off purchase or recurring supply.",
-    submitLabel: "Send Bulk Inquiry",
-    fields: [
-      ...person,
-      product,
-      volume,
-      message("Tell us the specification, destination and timing you need."),
-    ],
-  },
-  buyer: {
-    title: "Buyer inquiry",
-    label: "Buyer",
-    description:
-      "For manufacturers, processors, importers and distributors with a sourcing requirement.",
-    submitLabel: "Send Buyer Inquiry",
-    fields: [
-      ...person,
-      product,
-      volume,
-      message("Tell us the specification, destination and timing you need."),
+  business: {
+    title: "Business inquiry",
+    label: "Buyer inquiry",
+    description: "For importers, distributors, wholesalers, manufacturers and procurement teams.",
+    submitLabel: "Send Inquiry",
+    sections: [
+      contact,
+      {
+        title: "Product and sourcing requirements",
+        fields: [
+          { name: "product", label: "Product of interest", kind: "product", required: true, maxLength: 120 },
+          { name: "volume", label: "Estimated purchase volume", kind: "volume", required: true, maxLength: 20 },
+          { name: "requestType", label: "Inquiry type", kind: "choice", required: true, maxLength: 40 },
+          {
+            name: "message",
+            label: "Additional message",
+            kind: "textarea",
+            required: false,
+            maxLength: 3000,
+            hint: "Specification, packing, destination or timing: anything that helps our first reply.",
+          },
+        ],
+      },
     ],
   },
   supplier: {
@@ -102,25 +95,35 @@ export const inquiryForms: Record<
     label: "Supplier",
     description: "For agricultural suppliers and producers introducing their products.",
     submitLabel: "Send Supplier Inquiry",
-    fields: [
-      ...person,
-      { ...product, label: "Product you supply" },
+    sections: [
+      contact,
       {
-        ...volume,
-        label: "Supply capacity",
-        hint: "Include the unit and period, such as tonnes per season.",
+        title: "Your products",
+        fields: [
+          { name: "product", label: "Product you supply", kind: "product", required: true, maxLength: 120 },
+          { name: "volume", label: "Supply capacity", kind: "volume", required: false, maxLength: 20, hint: "Per season or per year." },
+          {
+            name: "message",
+            label: "Message",
+            kind: "textarea",
+            required: true,
+            maxLength: 3000,
+            hint: "Tell us about the origin, quality documentation and export experience you have.",
+          },
+        ],
       },
-      message("Tell us about the origin, quality documentation and export experience you have."),
-    ],
-  },
-  general: {
-    title: "General inquiry",
-    label: "General",
-    description: "For any other question.",
-    submitLabel: "Send Message",
-    fields: [
-      ...person.map((f) => (f.name === "company" ? { ...f, required: false } : f)),
-      message(),
     ],
   },
 };
+
+export const formFields = (type: InquiryType) => inquiryForms[type].sections.flatMap((section) => section.fields);
+
+/**
+ * Buttons around the site link to ?inquiry=… . Old values (buyer, general)
+ * still open the right form.
+ */
+export function inquiryFromUrl(value: string | null): { type: InquiryType; request?: RequestType } {
+  if (value === "supplier") return { type: "supplier" };
+  const request = requestTypes.find((option) => option.value === value)?.value;
+  return { type: "business", request };
+}

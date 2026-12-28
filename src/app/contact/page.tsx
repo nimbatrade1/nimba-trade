@@ -57,7 +57,7 @@ export default function ContactPage() {
         </div>
 
         <section id="inquiry" aria-label="Inquiry forms" className="border-line max-md:border-t max-md:pt-10 md:border md:bg-card md:p-10 lg:p-12">
-          <InquirySwitcher types={["buyer", "supplier", "general"]} legend="What is your inquiry about?" />
+          <InquirySwitcher types={["business", "supplier"]} legend="Are you buying or supplying?" />
         </section>
       </div>
     </PageTransition>

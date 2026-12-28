@@ -17,8 +17,8 @@ export default function PrivacyPage() {
       </p>
       <h2>Information we collect</h2>
       <p>
-        When you send an inquiry, we receive the details you enter: your name, company, email address, country,
-        product of interest, estimated volume and message. If you email us directly, we receive what you choose to
+        When you send an inquiry, we receive the details you enter: your name, company, email address, phone or
+        WhatsApp number, country, product of interest, estimated volume, the type of inquiry and any message. If you email us directly, we receive what you choose to
         include.
       </p>
       <p>

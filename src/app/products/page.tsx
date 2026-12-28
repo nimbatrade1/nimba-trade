@@ -25,17 +25,18 @@ export default function ProductsPage() {
         </p>
       </section>
 
-      {products.map((product) => (
+      {products.map((product, index) => (
         <section key={product.slug} className="border-t border-line">
           <div className="grid lg:grid-cols-2">
             <ProductPhotoTransition slug={product.slug}>
               <Photo
                 photo={product.photo}
+                preload={index === 0}
                 sizes="(min-width: 1024px) 50vw, 100vw"
                 className="aspect-[4/3] lg:aspect-auto lg:min-h-[40rem]"
               />
             </ProductPhotoTransition>
-            <div className="flex flex-col justify-center px-[clamp(1.375rem,4vw,3rem)] pt-8 pb-14 lg:px-16 lg:py-16 xl:px-24">
+            <div className="reveal flex flex-col justify-center px-[clamp(1.375rem,4vw,3rem)] pt-8 pb-14 lg:px-16 lg:py-16 xl:px-24">
               <h2 className="type-heading">
                 <Link href={`/products/${product.slug}`} className="inline-flex min-h-11 items-center decoration-gold decoration-1 underline-offset-8 hover:underline">
                   {product.name}

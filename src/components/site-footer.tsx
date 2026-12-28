@@ -4,7 +4,9 @@ import { legalNavigation, navigation, site, socialLinks } from "@/config/site";
 import { products } from "@/content/products";
 import { BrandMark } from "./brand-mark";
 
-const linkClass = "inline-flex min-h-10 items-center text-ink lg:min-h-9 decoration-gold underline-offset-4 hover:underline";
+const linkClass = "inline-flex min-h-10 items-center text-ink transition-colors hover:text-gold-text lg:min-h-9";
+
+const Label = ({ children }: { children: ReactNode }) => <span className="link-line pb-0.5">{children}</span>;
 
 function Column({ title, className, children }: { title: string; className?: string; children: ReactNode }) {
   return (
@@ -17,7 +19,7 @@ function Column({ title, className, children }: { title: string; className?: str
 
 export function SiteFooter() {
   return (
-    <footer data-theme="light" className="type-small border-t border-line bg-card text-ink">
+    <footer data-theme="charcoal" className="type-small border-t border-line bg-card text-ink">
       <div className="wrap grid grid-cols-2 gap-x-6 gap-y-8 py-10 md:grid-cols-[1fr_1fr_1.4fr] lg:grid-cols-[2fr_1fr_1fr_1.4fr] lg:py-20">
         <div className="col-span-full lg:col-span-1">
           <BrandMark large />
@@ -28,7 +30,7 @@ export function SiteFooter() {
           {[...navigation, { label: "Contact", href: "/contact" }].map(({ label, href }) => (
             <li key={href}>
               <Link href={href} className={linkClass}>
-                {label}
+                <Label>{label}</Label>
               </Link>
             </li>
           ))}
@@ -38,7 +40,7 @@ export function SiteFooter() {
           {products.map((product) => (
             <li key={product.slug}>
               <Link href={`/products/${product.slug}`} className={linkClass}>
-                {product.name}
+                <Label>{product.name}</Label>
               </Link>
             </li>
           ))}
@@ -47,18 +49,18 @@ export function SiteFooter() {
         <Column title="Contact" className="max-md:col-span-full">
           <li>
             <a href={`mailto:${site.email}`} className={linkClass}>
-              {site.email}
+              <Label>{site.email}</Label>
             </a>
           </li>
           <li>
             <a href={site.url} className={linkClass}>
-              {site.displayDomain}
+              <Label>{site.displayDomain}</Label>
             </a>
           </li>
           {socialLinks.map(({ label, href }) => (
             <li key={label}>
               <a href={href} rel="noopener noreferrer" target="_blank" className={linkClass}>
-                {label}
+                <Label>{label}</Label>
               </a>
             </li>
           ))}
@@ -74,7 +76,7 @@ export function SiteFooter() {
             {legalNavigation.map(({ label, href }) => (
               <li key={href}>
                 <Link href={href} className={linkClass}>
-                  {label}
+                  <Label>{label}</Label>
                 </Link>
               </li>
             ))}

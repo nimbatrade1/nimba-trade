@@ -57,7 +57,7 @@ export default function AboutPage() {
 
       <section className="border-t border-line">
         <div className="wrap section grid items-center gap-9 md:gap-12 lg:grid-cols-2 lg:gap-20">
-          <div>
+          <div className="reveal">
             <p className="type-eyebrow">Focus</p>
             <h2 className="type-heading mt-4">Cashew and cocoa first.</h2>
             <div className="mt-6 max-w-[34rem] space-y-4 type-lead text-ink">
